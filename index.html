@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Stellar Drift</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #020305;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: cover;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	left: auto;
+	right: 28px;
+	bottom: 28px;
+	width: min(30%, 380px);
+	height: 18px;
+	appearance: none;
+	-webkit-appearance: none;
+	border: 3px solid #12132b;
+	background: #2b2f72;
+}
+
+#status-progress::-webkit-progress-bar {
+	background: #2b2f72;
+}
+
+#status-progress::-webkit-progress-value {
+	background: repeating-linear-gradient(115deg, #ffcb3d 0 14px, #ff9331 14px 22px);
+}
+
+#status-progress::-moz-progress-bar {
+	background: repeating-linear-gradient(115deg, #ffcb3d 0 14px, #ff9331 14px 22px);
+}
+
+#status-text {
+	position: absolute;
+	right: 28px;
+	bottom: 58px;
+	color: #f9efd9;
+	font: 600 17px system-ui, sans-serif;
+	text-shadow: 0 0 6px #12132b, 0 0 3px #12132b;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="status-text">Loading... The first visit takes a little longer.</div>
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script>
+// Godot menyusun beberapa varian dari tiap shader, dan kebanyakan tidak pernah dipakai menggambar.
+// Browser butuh sekitar 9 detik untuk semuanya, jadi di sini program baru disusun saat perintah gambar pertamanya.
+// Tambahkan ?biasa di akhir alamat untuk mematikan cara ini. Kalau game berhenti karena galat, halaman ini melakukannya sendiri.
+const lazyShaders = window.WebGL2RenderingContext && !location.search.includes('biasa');
+
+function retryPlain(error) {
+	const crashed = lazyShaders && (error instanceof TypeError || error instanceof WebAssembly.RuntimeError);
+	if (crashed) {
+		console.error(error);
+		location.search += (location.search ? '&' : '?') + 'biasa';
+	}
+	return crashed;
+}
+
+if (lazyShaders) {
+	addEventListener('error', (event) => retryPlain(event.error));
+	const P = WebGL2RenderingContext.prototype;
+	const COMPILE_STATUS = 0x8B81, LINK_STATUS = 0x8B82, ACTIVE_UNIFORMS = 0x8B86, INVALID_INDEX = 0xFFFFFFFF;
+	const gl = {};
+	const wrap = (name, now) => {
+		gl[name] = P[name];
+		P[name] = now;
+	};
+	let current = null; // program terakhir yang diminta Godot
+
+	// Daftar uniform dibaca dari kode shader. Yang ternyata tidak dipakai tidak apa-apa: lokasinya null dan diabaikan WebGL.
+	const uniforms = (c, program) => {
+		const found = new Map();
+		for (const shader of program.parts) {
+			const code = c.getShaderSource(shader);
+			for (const [, name, size] of code.matchAll(/\buniform\s+(?:(?:highp|mediump|lowp)\s+)?\w+\s+(\w+)\s*(?:\[\s*(\w+)\s*\])?\s*;/g)) {
+				const count = size && (parseInt(size) || parseInt(code.match(new RegExp(`\\b${size}\\b[\\s=]*(\\d+)`))?.[1]) || 64);
+				found.set(name, { name: size ? name + '[0]' : name, size: Math.max(count || 1, found.get(name)?.size ?? 1) });
+			}
+		}
+		return [...found.values()];
+	};
+
+	const build = (c, program) => {
+		const late = program?.late;
+		if (!late) {
+			return;
+		}
+		program.late = null;
+		for (const shader of program.parts) {
+			if (shader.late) {
+				shader.late = false;
+				gl.compileShader.call(c, shader);
+			}
+		}
+		gl.linkProgram.call(c, program);
+		if (!gl.getProgramParameter.call(c, program, LINK_STATUS)) {
+			console.error('Shader gagal disusun:', gl.getProgramInfoLog.call(c, program), ...program.parts.map((s) => c.getShaderInfoLog(s)));
+		}
+		gl.useProgram.call(c, program);
+		for (const [name, [set, args]] of late.values) {
+			gl[set].call(c, gl.getUniformLocation.call(c, program, name), ...args);
+		}
+		for (const [name, binding] of late.bindings) {
+			const index = gl.getUniformBlockIndex.call(c, program, name);
+			if (index !== INVALID_INDEX) {
+				gl.uniformBlockBinding.call(c, program, index, binding);
+			}
+		}
+		for (const shader of program.parts) {
+			if (shader.gone) {
+				gl.deleteShader.call(c, shader);
+			}
+		}
+		gl.useProgram.call(c, current?.late ? null : current);
+	};
+
+	wrap('attachShader', function (program, shader) {
+		(program.parts ??= []).push(shader);
+		gl.attachShader.call(this, program, shader);
+	});
+	wrap('compileShader', function (shader) {
+		shader.late = true;
+	});
+	wrap('getShaderParameter', function (shader, what) {
+		return (shader.late && what === COMPILE_STATUS) || gl.getShaderParameter.call(this, shader, what);
+	});
+	wrap('deleteShader', function (shader) {
+		if (shader?.late) {
+			shader.gone = true;
+		} else {
+			gl.deleteShader.call(this, shader);
+		}
+	});
+	wrap('linkProgram', function (program) {
+		program.late = { values: new Map(), blocks: [], bindings: [], uniforms: null };
+	});
+	wrap('useProgram', function (program) {
+		current = program;
+		if (!program?.late) {
+			gl.useProgram.call(this, program);
+		}
+	});
+	wrap('getProgramParameter', function (program, what) {
+		if (program.late && what === LINK_STATUS) {
+			return true;
+		}
+		if (program.late && what === ACTIVE_UNIFORMS) {
+			return (program.late.uniforms ??= uniforms(this, program)).length;
+		}
+		build(this, program);
+		return gl.getProgramParameter.call(this, program, what);
+	});
+	wrap('getActiveUniform', function (program, index) {
+		return program.late ? program.late.uniforms[index] : gl.getActiveUniform.call(this, program, index);
+	});
+	wrap('getUniformLocation', function (program, name) {
+		return program.late ? { program, name, real: undefined } : gl.getUniformLocation.call(this, program, name);
+	});
+	wrap('getUniformBlockIndex', function (program, name) {
+		return program.late ? program.late.blocks.push(name) - 1 : gl.getUniformBlockIndex.call(this, program, name);
+	});
+	wrap('uniformBlockBinding', function (program, index, binding) {
+		if (program.late) {
+			program.late.bindings.push([program.late.blocks[index], binding]);
+		} else {
+			gl.uniformBlockBinding.call(this, program, index, binding);
+		}
+	});
+
+	// Nilai uniform ditampung sampai programnya ada. Larik harus disalin karena menunjuk ke memori Godot yang terus berubah.
+	const copy = (args) => {
+		const i = args.findIndex(ArrayBuffer.isView);
+		if (i < 0) {
+			return args;
+		}
+		const from = args[i + 1] ?? 0;
+		return [...args.slice(0, i), args[i].slice(from, args[i + 2] ? from + args[i + 2] : undefined)];
+	};
+	const setters = [];
+	for (const name in P) {
+		if (/^uniform(\d|Matrix)/.test(name)) {
+			setters.push(name);
+		}
+	}
+	for (const name of setters) {
+		wrap(name, function (at, ...args) {
+			if (at?.program) {
+				if (at.program.late) {
+					at.program.late.values.set(at.name, [name, copy(args)]);
+					return;
+				}
+				if (at.real === undefined) {
+					at.real = gl.getUniformLocation.call(this, at.program, at.name);
+				}
+				at = at.real;
+			}
+			gl[name].call(this, at, ...args);
+		});
+	}
+	for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'beginTransformFeedback']) {
+		wrap(name, function (...args) {
+			if (current?.late) {
+				build(this, current);
+			}
+			gl[name].apply(this, args);
+		});
+	}
+	for (const name of ['getAttribLocation', 'getActiveAttrib', 'getUniformIndices', 'getActiveUniforms', 'getActiveUniformBlockName',
+		'getActiveUniformBlockParameter', 'getFragDataLocation', 'getProgramInfoLog', 'validateProgram']) {
+		wrap(name, function (program, ...rest) {
+			build(this, program);
+			return gl[name].call(this, program, ...rest);
+		});
+	}
+}
+		</script>
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":62661492,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusText = document.getElementById('status-text'); // disimpan: laporan kemajuan terakhir bisa datang setelah layar muat dihapus
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		if (retryPlain(err)) {
+			return;
+		}
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+					statusText.textContent = current < total ? `Loading ${Math.floor(100 * current / total)}%` : 'Preparing the game...';
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
