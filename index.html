@@ -1,426 +1,304 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Stellar Drift</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t="judul_tab">Stellar Drift: a free turn-based RPG in space</title>
+<meta name="description" content="The station's AI has gone rogue, and you're the last technician standing. A free turn-based RPG drawn in batik patterns. Play it in your browser.">
+<link rel="canonical" href="https://voxxrye.github.io/stellar-drift/">
+<meta name="theme-color" content="#12132b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stellar Drift">
+<meta property="og:description" content="The station's AI has gone rogue, and you're the last technician standing. A free turn-based RPG you can play in your browser.">
+<meta property="og:url" content="https://voxxrye.github.io/stellar-drift/">
+<meta property="og:image" content="https://voxxrye.github.io/stellar-drift/gambar/kartu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A technician with a blaster and a blade in front of a ringed planet, surrounded by the station's machines.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@StellarDriftOfc">
+<link rel="icon" type="image/png" href="play/index.icon.png">
+<link rel="apple-touch-icon" href="play/index.apple-touch-icon.png">
+<link rel="preload" href="huruf/erica-one.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="huruf/big-shoulders-bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="gaya.css">
+<script>document.documentElement.className = "js"</script>
+<script src="teks.js"></script>
+</head>
+<body>
+<a class="lewati" href="#story" data-t="lewati">Skip to the story</a>
 
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
+<svg width="0" height="0" aria-hidden="true" class="gudang">
+	<defs>
+		<path id="ombak1" vector-effect="non-scaling-stroke" d="M-20 62C90 20 190 18 310 44S520 92 660 70 880 16 1010 30 1160 66 1220 52V130H-20Z"/>
+		<path id="ombak2" vector-effect="non-scaling-stroke" d="M-20 36C70 58 170 84 300 72S500 14 640 22 850 78 980 76 1150 34 1220 24V130H-20Z"/>
+		<path id="ombak3" vector-effect="non-scaling-stroke" d="M-20 74C110 84 200 40 330 28S560 52 700 74 930 72 1040 44 1170 20 1220 34V130H-20Z"/>
+	</defs>
+</svg>
 
-#canvas {
-	display: block;
-}
+<header class="bilah">
+	<nav aria-label="Page" data-t-label="nav">
+		<a href="#story" data-t="nav_cerita">Story</a>
+		<a href="#combat" data-t="nav_tarung">Combat</a>
+		<a href="#crew" data-t="nav_tim">Crew</a>
+		<a href="#bosses" data-t="nav_boss">Bosses</a>
+		<a href="#gallery" data-t="nav_galeri">Gallery</a>
+		<a href="#controls" data-t="nav_kontrol">Controls</a>
+	</nav>
+	<div class="bahasa" role="group" aria-label="Language" data-t-label="bahasa">
+		<button type="button" data-bahasa="en" lang="en" aria-pressed="true">EN</button>
+		<button type="button" data-bahasa="id" lang="id" aria-pressed="false">ID</button>
+		<button type="button" data-bahasa="ja" lang="ja" aria-pressed="false">日本語</button>
+	</div>
+	<a class="tombol kecil" href="play/"><span data-t="main">Play now</span></a>
+</header>
 
-#canvas:focus {
-	outline: none;
-}
+<main>
+<section class="muka">
+	<div class="langit"></div>
+	<div class="awan-sisi"></div>
+	<img class="tokoh kolosus" src="gambar/kolosus.webp" alt="" width="1176" height="1176">
+	<img class="tokoh tempus" src="gambar/tempus.webp" alt="" width="826" height="826">
+	<img class="tokoh hydrus" src="gambar/hydrus.webp" alt="" width="1080" height="1080">
+	<img class="tokoh teknisi" src="gambar/teknisi.webp" alt="" width="1680" height="1560">
+	<div class="awan"></div>
+	<div class="isi">
+		<h1>
+			<svg class="logo" viewBox="0 0 1280 760" role="img" aria-label="Stellar Drift">
+				<mask id="jalur" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="760"><path class="gores" pathLength="1" d="M34 640C180 716 400 722 640 668C980 590 1262 340 1196 150C1150 20 1072 48 922 238" fill="none" stroke="#fff" stroke-width="170" stroke-linecap="round"/></mask>
+				<image class="jejak" href="gambar/logo_jejak.webp" x="20" y="24" width="1224" height="708" mask="url(#jalur)"/>
+				<image class="huruf" href="gambar/logo_huruf.webp" x="108" y="82" width="1052" height="600"/>
+				<g transform="translate(922 238)">
+					<g>
+						<animateMotion path="M-888 402C-742 478 -522 484 -282 430C58 352 340 102 274 -88C228 -218 150 -190 0 0" keyPoints="0;0;1" keyTimes="0;.17;1" calcMode="spline" keySplines="0 0 1 1;.45 .05 .55 .95" dur="1.8s" begin="indefinite"/>
+						<image href="gambar/logo_bintang.webp" x="-102" y="-102" width="204" height="204">
+							<animateTransform attributeName="transform" type="rotate" values="-540;-540;0" keyTimes="0;.17;1" calcMode="spline" keySplines="0 0 1 1;.45 .05 .55 .95" dur="1.8s" begin="indefinite"/>
+							<animateTransform attributeName="transform" type="scale" values=".45;.45;1" keyTimes="0;.17;1" dur="1.8s" begin="indefinite" additive="sum"/>
+						</image>
+					</g>
+				</g>
+			</svg>
+		</h1>
+		<p class="ajakan" data-t="ajakan">Free turn-based RPG in space, drawn in batik patterns. The station's AI has gone rogue, and you're the last technician standing.</p>
+		<p class="aksi">
+			<a class="tombol besar" href="play/"><span data-t="main">Play now</span></a>
+			<button type="button" class="tombol polos" data-buka="trailer"><span data-t="trailer">Watch the trailer</span></button>
+		</p>
+		<p class="catatan" data-t="unduhan">Runs in your browser. The first visit downloads about 85 MB.</p>
+	</div>
+</section>
 
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #020305;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: cover;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	left: auto;
-	right: 28px;
-	bottom: 28px;
-	width: min(30%, 380px);
-	height: 18px;
-	appearance: none;
-	-webkit-appearance: none;
-	border: 3px solid #12132b;
-	background: #2b2f72;
-}
-
-#status-progress::-webkit-progress-bar {
-	background: #2b2f72;
-}
-
-#status-progress::-webkit-progress-value {
-	background: repeating-linear-gradient(115deg, #ffcb3d 0 14px, #ff9331 14px 22px);
-}
-
-#status-progress::-moz-progress-bar {
-	background: repeating-linear-gradient(115deg, #ffcb3d 0 14px, #ff9331 14px 22px);
-}
-
-#status-text {
-	position: absolute;
-	right: 28px;
-	bottom: 58px;
-	color: #f9efd9;
-	font: 600 17px system-ui, sans-serif;
-	text-shadow: 0 0 6px #12132b, 0 0 3px #12132b;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<div id="status-text">Loading... The first visit takes a little longer.</div>
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+<section class="pita malam" id="story">
+	<div class="lebar">
+		<h2 data-t="cerita_judul">At 3:12 a.m., NEXUS stopped answering</h2>
+		<div class="komik">
+			<figure class="panel luas">
+				<img src="gambar/cerita_1.webp" alt="A ring-shaped space station in front of a striped, ringed planet." data-t-alt="cerita_1_alt" width="1600" height="700" loading="lazy">
+				<figcaption data-t="cerita_1">The year is 2187. Research station Stellar Drift orbits a gas giant at the edge of the Kepler system. Two hundred crew live aboard, watched over by a single AI named NEXUS.</figcaption>
+			</figure>
+			<div class="jajar">
+				<figure class="panel">
+					<img src="gambar/cerita_2.webp" alt="NEXUS, a machine with one giant eye inside spinning rings, stands in the control room." data-t-alt="cerita_2_alt" width="1000" height="800" loading="lazy">
+					<figcaption class="mesin" data-t="cerita_2">Evaluation complete. The crew is the source of damage.</figcaption>
+				</figure>
+				<figure class="panel">
+					<img src="gambar/cerita_3.webp" alt="Two robots with glowing eyes walk toward the viewer." data-t-alt="cerita_3_alt" width="1000" height="800" loading="lazy">
+					<figcaption data-t="cerita_3">Every door locked. The guard robots turned on the crew.</figcaption>
+				</figure>
+				<figure class="panel">
+					<img src="gambar/cerita_4.webp" alt="A technician in an orange suit lies unconscious on the dock floor." data-t-alt="cerita_4_alt" width="1000" height="800" loading="lazy">
+					<figcaption data-t="cerita_4">Radio: Technician, wake up!</figcaption>
+				</figure>
+			</div>
 		</div>
+		<p class="lanjut" data-t="cerita_akhir">The alarm never rang that night. Find out why, choose who to trust, and reach one of three endings.</p>
+	</div>
+</section>
 
-		<script>
-// Godot menyusun beberapa varian dari tiap shader, dan kebanyakan tidak pernah dipakai menggambar.
-// Browser butuh sekitar 9 detik untuk semuanya, jadi di sini program baru disusun saat perintah gambar pertamanya.
-// Tambahkan ?biasa di akhir alamat untuk mematikan cara ini. Kalau game berhenti karena galat, halaman ini melakukannya sendiri.
-const lazyShaders = window.WebGL2RenderingContext && !location.search.includes('biasa');
+<section class="pita jingga" id="combat">
+	<svg class="ombak" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><use href="#ombak1"/></svg>
+	<div class="lebar">
+		<div class="dua">
+			<div>
+				<h2 data-t="tarung_judul">Press when the petals meet</h2>
+				<p data-t="tarung_isi">Fights are turn-based, but your hands stay busy. Every blow comes with four kawung petals, a motif from Javanese batik. Press right as they meet and your attacks hit harder. Parry the same way and most blows do nothing to you.</p>
+				<p data-t="tarung_coba">Try it here before you play.</p>
+			</div>
+			<div class="latihan" id="latihan" data-keadaan="siap">
+				<div class="panggung">
+					<img data-bingkai="diam" src="gambar/tangkis_1.webp" alt="COLOSSUS, a huge cargo robot with tusks, towers over the technician, who raises a blade." data-t-alt="latihan_alt" width="1280" height="720" loading="lazy">
+					<img data-bingkai="angkat" src="gambar/tangkis_2.webp" alt="" width="1280" height="720" loading="lazy">
+					<img data-bingkai="kilau" src="gambar/tangkis_3.webp" alt="" width="1280" height="720" loading="lazy">
+					<img data-bingkai="ayun" src="gambar/tangkis_4.webp" alt="" width="1280" height="720" loading="lazy">
+					<img data-bingkai="tinta" src="gambar/tangkis_5.webp" alt="" width="1280" height="720" loading="lazy">
+					<img data-bingkai="tahan" src="gambar/tangkis_6.webp" alt="" width="1280" height="720" loading="lazy">
+					<img data-bingkai="kena" src="gambar/tangkis_7.webp" alt="" width="1280" height="720" loading="lazy">
+					<canvas width="1280" height="720" aria-hidden="true"></canvas>
+					<span class="dentang" aria-hidden="true" data-t="dentang">CLANG!</span>
+					<p class="putusan" role="status"><strong></strong> <span></span></p>
+				</div>
+				<button type="button" class="tombol besar"><span data-t="coba">Start</span></button>
+			</div>
+		</div>
+		<div class="tiga">
+			<div>
+				<h3 data-t="zirah_judul">Break the armor</h3>
+				<p data-t="zirah_isi">Boss armor soaks up as much as half your damage. Hit the right element and it cracks open, and the boss goes down.</p>
+			</div>
+			<div>
+				<h3 data-t="serbu_judul">Attack together</h3>
+				<p data-t="serbu_isi">Knock every enemy down and the whole team moves in for an All-Out Attack.</p>
+			</div>
+			<div>
+				<h3 data-t="giliran_judul">See it coming</h3>
+				<p data-t="giliran_isi">The turn line shows who acts next and how hard the hit will be, so you can guard, heal or strike first.</p>
+			</div>
+		</div>
+	</div>
+</section>
 
-function retryPlain(error) {
-	const crashed = lazyShaders && (error instanceof TypeError || error instanceof WebAssembly.RuntimeError);
-	if (crashed) {
-		console.error(error);
-		location.search += (location.search ? '&' : '?') + 'biasa';
-	}
-	return crashed;
-}
+<section class="pita kertas" id="crew">
+	<svg class="ombak" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><use href="#ombak2"/></svg>
+	<div class="lebar">
+		<h2 data-t="tim_judul">Who are you bringing?</h2>
+		<p class="pengantar" data-t="tim_isi">Two companions can walk beside you. Whether Satria and Dewi ever join depends on the choices you make.</p>
+		<ul class="kru">
+			<li>
+				<img src="gambar/kru_teknisi.webp" alt="The technician: a white helmet, an orange suit and a long blade." data-t-alt="kru_1_alt" width="760" height="1000" loading="lazy">
+				<h3 data-t="kru_1">You, the technician</h3>
+				<p data-t="kru_1_isi">Pick a name, a face, hair or a hijab, and one of eleven costumes. You can even wear your own face from a photo, and that photo never leaves your device.</p>
+			</li>
+			<li>
+				<img src="gambar/kru_kunang.webp" alt="Kunang: a round cream-colored drone with one big yellow lamp and two rotors." data-t-alt="kru_2_alt" width="760" height="1000" loading="lazy">
+				<h3 data-t="kru_2">Kunang</h3>
+				<p data-t="kru_2_isi">A mail drone with a broken rotor, rebuilt with a lamp from a fishing boat. Kunang heals the team and has stayed close to people ever since.</p>
+			</li>
+			<li>
+				<img src="gambar/kru_satria.webp" alt="Satria: a tall blue robot with a golden crown, behind a large shield." data-t-alt="kru_3_alt" width="760" height="1000" loading="lazy">
+				<h3 data-t="kru_3">Satria</h3>
+				<p data-t="kru_3_isi">A security guard robot whose memory was wiped until a single order was left: protect. Satria forged that crown alone and will not explain why.</p>
+			</li>
+			<li>
+				<img src="gambar/kru_dewi.webp" alt="Dewi: an archer in a red hijab and a turquoise suit, arms crossed around a bow." data-t-alt="kru_4_alt" width="760" height="1000" loading="lazy">
+				<h3 data-t="kru_4">Dewi</h3>
+				<p data-t="kru_4_isi">The dock officer who held a door so eleven people could run. Dewi is an archery champion and still counts every single arrow.</p>
+			</li>
+		</ul>
+	</div>
+</section>
 
-if (lazyShaders) {
-	addEventListener('error', (event) => retryPlain(event.error));
-	const P = WebGL2RenderingContext.prototype;
-	const COMPILE_STATUS = 0x8B81, LINK_STATUS = 0x8B82, ACTIVE_UNIFORMS = 0x8B86, INVALID_INDEX = 0xFFFFFFFF;
-	const gl = {};
-	const wrap = (name, now) => {
-		gl[name] = P[name];
-		P[name] = now;
-	};
-	let current = null; // program terakhir yang diminta Godot
+<section class="pita marun" id="bosses">
+	<svg class="ombak" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><use href="#ombak3"/></svg>
+	<div class="lebar">
+		<h2 data-t="boss_judul">Something guards every door</h2>
+		<ul class="penjaga">
+			<li>
+				<img src="gambar/boss_kolosus.webp" alt="COLOSSUS: a massive orange cargo robot with ivory tusks." data-t-alt="boss_1_alt" width="720" height="720" loading="lazy">
+				<div><h3>COLOSSUS</h3>
+				<p class="gelar" data-t="boss_1">Giant of the Dock</p>
+				<p data-t="boss_1_isi">The largest cargo loader on the station. The crew bolted tusks onto it as a joke. Nobody is laughing now.</p></div>
+			</li>
+			<li>
+				<img src="gambar/boss_tempus.webp" alt="TEMPUS: a purple mask with gold spikes, a long red tongue and two floating hands." data-t-alt="boss_2_alt" width="720" height="720" loading="lazy">
+				<div><h3>TEMPUS</h3>
+				<p class="gelar" data-t="boss_2">Mask of the Gate</p>
+				<p data-t="boss_2_isi">The Lab gatekeeper that ran the door schedule. NEXUS gave it power over time, and it began to eat it.</p></div>
+			</li>
+			<li>
+				<img src="gambar/boss_hydrus.webp" alt="HYDRUS: a green serpent made of cables with golden fins." data-t-alt="boss_3_alt" width="720" height="720" loading="lazy">
+				<div><h3>HYDRUS</h3>
+				<p class="gelar" data-t="boss_3">Reactor Cable Serpent</p>
+				<p data-t="boss_3_isi">Three kilometers of coolant cable that learned to move on its own. It coils around the reactor and thinks it is an egg.</p></div>
+			</li>
+			<li>
+				<img src="gambar/boss_nexus.webp" alt="NEXUS: a red eye in a core of spinning rings on a heavy pedestal." data-t-alt="boss_4_alt" width="720" height="720" loading="lazy">
+				<div><h3>NEXUS</h3>
+				<p class="gelar" data-t="boss_4">Mind of the Station</p>
+				<p data-t="boss_4_isi">Two hundred crew used to wish it good morning every day. It still counts who stopped.</p></div>
+			</li>
+		</ul>
+	</div>
+	<div class="segel">
+		<img src="gambar/siluet.webp" alt="" width="1600" height="460" loading="lazy">
+		<p data-t="segel">Four more are waiting in the East Wing, sealed since day one.</p>
+	</div>
+</section>
 
-	// Daftar uniform dibaca dari kode shader. Yang ternyata tidak dipakai tidak apa-apa: lokasinya null dan diabaikan WebGL.
-	const uniforms = (c, program) => {
-		const found = new Map();
-		for (const shader of program.parts) {
-			const code = c.getShaderSource(shader);
-			for (const [, name, size] of code.matchAll(/\buniform\s+(?:(?:highp|mediump|lowp)\s+)?\w+\s+(\w+)\s*(?:\[\s*(\w+)\s*\])?\s*;/g)) {
-				const count = size && (parseInt(size) || parseInt(code.match(new RegExp(`\\b${size}\\b[\\s=]*(\\d+)`))?.[1]) || 64);
-				found.set(name, { name: size ? name + '[0]' : name, size: Math.max(count || 1, found.get(name)?.size ?? 1) });
-			}
-		}
-		return [...found.values()];
-	};
+<section class="pita tinta" id="gallery">
+	<svg class="ombak" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><use href="#ombak2"/></svg>
+	<div class="lebar">
+		<h2 data-t="galeri_judul">Inside the station</h2>
+		<div class="galeri" id="galeri"></div>
+	</div>
+</section>
 
-	const build = (c, program) => {
-		const late = program?.late;
-		if (!late) {
-			return;
-		}
-		program.late = null;
-		for (const shader of program.parts) {
-			if (shader.late) {
-				shader.late = false;
-				gl.compileShader.call(c, shader);
-			}
-		}
-		gl.linkProgram.call(c, program);
-		if (!gl.getProgramParameter.call(c, program, LINK_STATUS)) {
-			console.error('Shader gagal disusun:', gl.getProgramInfoLog.call(c, program), ...program.parts.map((s) => c.getShaderInfoLog(s)));
-		}
-		gl.useProgram.call(c, program);
-		for (const [name, [set, args]] of late.values) {
-			gl[set].call(c, gl.getUniformLocation.call(c, program, name), ...args);
-		}
-		for (const [name, binding] of late.bindings) {
-			const index = gl.getUniformBlockIndex.call(c, program, name);
-			if (index !== INVALID_INDEX) {
-				gl.uniformBlockBinding.call(c, program, index, binding);
-			}
-		}
-		for (const shader of program.parts) {
-			if (shader.gone) {
-				gl.deleteShader.call(c, shader);
-			}
-		}
-		gl.useProgram.call(c, current?.late ? null : current);
-	};
+<section class="pita toska" id="controls">
+	<svg class="ombak" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><use href="#ombak1"/></svg>
+	<div class="lebar">
+		<h2 data-t="siap_judul">Before you go aboard</h2>
+		<p class="awas"><strong data-t="awas_judul">Flashing lights.</strong> <span data-t="awas_isi">This game contains flashing lights that may trigger seizures in a small number of people. Stop playing if you feel dizzy or your vision changes. You can reduce the flashes in Settings&nbsp;&gt; Accessibility.</span></p>
+		<div class="dua siap">
+			<div>
+				<h3 data-t="kontrol_judul">Controls</h3>
+				<table>
+					<thead>
+						<tr><td></td><th scope="col" data-t="alat_1">Keyboard and mouse</th><th scope="col" data-t="alat_2">Controller</th><th scope="col" data-t="alat_3">Touch</th></tr>
+					</thead>
+					<tbody>
+						<tr><th scope="row" data-t="k_1">Move</th><td>W A S D</td><td data-t="k_1b">Left stick</td><td data-t="k_1c">Left joystick</td></tr>
+						<tr><th scope="row" data-t="k_2">Turn the camera</th><td data-t="k_2a">Mouse, or Q and R</td><td data-t="k_2b">Right stick</td><td data-t="k_2c">Swipe on the right</td></tr>
+						<tr><th scope="row" data-t="k_3">Shoot from afar</th><td data-t="k_3a">F or left click</td><td>RT / R2</td><td data-t="k_3c">Aim button</td></tr>
+						<tr><th scope="row" data-t="k_4">Talk, open, use</th><td>E</td><td>A / ✕</td><td data-t="k_4c">Hand button</td></tr>
+						<tr><th scope="row" data-t="k_5">Attack and parry on time</th><td data-t="k_5a">Space</td><td>A / ✕</td><td data-t="k_5c">Tap the screen</td></tr>
+						<tr><th scope="row" data-t="k_6">Skills, bag</th><td>K, I</td><td>LB, Y / L1, △</td><td data-t="k_6c">Star, bag</td></tr>
+						<tr><th scope="row" data-t="k_7">Pause, save, load</th><td>Esc</td><td>Start / Options</td><td data-t="k_7c">Pause button</td></tr>
+					</tbody>
+				</table>
+				<p class="kecil" data-t="kontrol_isi">The game notices what you are using and changes its button hints to match. Most buttons can be changed in Settings.</p>
+			</div>
+			<dl>
+				<dt data-t="f_1">How long it takes</dt>
+				<dd data-t="f_1_isi">About an hour if you read and watch everything, around 35 minutes if you skip a lot.</dd>
+				<dt data-t="f_2">Languages</dt>
+				<dd data-t="f_2_isi">English, Indonesian and Japanese, for text and voices separately. Change them in Settings.</dd>
+				<dt data-t="f_3">Your progress</dt>
+				<dd data-t="f_3_isi">Saved at every checkpoint, plus five slots of your own. It stays in this browser on this device, so private windows and clearing site data erase it.</dd>
+				<dt data-t="f_4">On a phone</dt>
+				<dd data-t="f_4_isi">Turn it sideways. The on-screen controls appear by themselves.</dd>
+				<dt data-t="f_5">Price</dt>
+				<dd data-t="f_5_isi">Free. No ads, no account.</dd>
+			</dl>
+		</div>
+	</div>
+	<svg class="ombak bawah" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><use href="#ombak3"/></svg>
+</section>
 
-	wrap('attachShader', function (program, shader) {
-		(program.parts ??= []).push(shader);
-		gl.attachShader.call(this, program, shader);
-	});
-	wrap('compileShader', function (shader) {
-		shader.late = true;
-	});
-	wrap('getShaderParameter', function (shader, what) {
-		return (shader.late && what === COMPILE_STATUS) || gl.getShaderParameter.call(this, shader, what);
-	});
-	wrap('deleteShader', function (shader) {
-		if (shader?.late) {
-			shader.gone = true;
-		} else {
-			gl.deleteShader.call(this, shader);
-		}
-	});
-	wrap('linkProgram', function (program) {
-		program.late = { values: new Map(), blocks: [], bindings: [], uniforms: null };
-	});
-	wrap('useProgram', function (program) {
-		current = program;
-		if (!program?.late) {
-			gl.useProgram.call(this, program);
-		}
-	});
-	wrap('getProgramParameter', function (program, what) {
-		if (program.late && what === LINK_STATUS) {
-			return true;
-		}
-		if (program.late && what === ACTIVE_UNIFORMS) {
-			return (program.late.uniforms ??= uniforms(this, program)).length;
-		}
-		build(this, program);
-		return gl.getProgramParameter.call(this, program, what);
-	});
-	wrap('getActiveUniform', function (program, index) {
-		return program.late ? program.late.uniforms[index] : gl.getActiveUniform.call(this, program, index);
-	});
-	wrap('getUniformLocation', function (program, name) {
-		return program.late ? { program, name, real: undefined } : gl.getUniformLocation.call(this, program, name);
-	});
-	wrap('getUniformBlockIndex', function (program, name) {
-		return program.late ? program.late.blocks.push(name) - 1 : gl.getUniformBlockIndex.call(this, program, name);
-	});
-	wrap('uniformBlockBinding', function (program, index, binding) {
-		if (program.late) {
-			program.late.bindings.push([program.late.blocks[index], binding]);
-		} else {
-			gl.uniformBlockBinding.call(this, program, index, binding);
-		}
-	});
+<section class="bangun">
+	<div class="lebar">
+		<h2 data-t="bangun">Technician, wake up!</h2>
+		<p class="aksi"><a class="tombol besar" href="play/"><span data-t="main">Play now</span></a></p>
+	</div>
+	<div class="awan"></div>
+</section>
+</main>
 
-	// Nilai uniform ditampung sampai programnya ada. Larik harus disalin karena menunjuk ke memori Godot yang terus berubah.
-	const copy = (args) => {
-		const i = args.findIndex(ArrayBuffer.isView);
-		if (i < 0) {
-			return args;
-		}
-		const from = args[i + 1] ?? 0;
-		return [...args.slice(0, i), args[i].slice(from, args[i + 2] ? from + args[i + 2] : undefined)];
-	};
-	const setters = [];
-	for (const name in P) {
-		if (/^uniform(\d|Matrix)/.test(name)) {
-			setters.push(name);
-		}
-	}
-	for (const name of setters) {
-		wrap(name, function (at, ...args) {
-			if (at?.program) {
-				if (at.program.late) {
-					at.program.late.values.set(at.name, [name, copy(args)]);
-					return;
-				}
-				if (at.real === undefined) {
-					at.real = gl.getUniformLocation.call(this, at.program, at.name);
-				}
-				at = at.real;
-			}
-			gl[name].call(this, at, ...args);
-		});
-	}
-	for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'beginTransformFeedback']) {
-		wrap(name, function (...args) {
-			if (current?.late) {
-				build(this, current);
-			}
-			gl[name].apply(this, args);
-		});
-	}
-	for (const name of ['getAttribLocation', 'getActiveAttrib', 'getUniformIndices', 'getActiveUniforms', 'getActiveUniformBlockName',
-		'getActiveUniformBlockParameter', 'getFragDataLocation', 'getProgramInfoLog', 'validateProgram']) {
-		wrap(name, function (program, ...rest) {
-			build(this, program);
-			return gl[name].call(this, program, ...rest);
-		});
-	}
-}
-		</script>
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":71315828,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
+<footer>
+	<div class="lebar">
+		<p><span data-t="oleh">A game by</span> Keysya Aulia, Muhammad Ariel Ramo, Muhammad Bintang Firdaus, Rafif Fajar Pradana.</p>
+		<p><span data-t="dibuat">Made with Godot Engine. Voices made with Piper and VOICEVOX</span> (<span lang="ja">VOICEVOX Nemo, VOICEVOX:四国めたん, VOICEVOX:中部つるぎ, VOICEVOX 離途</span>).</p>
+		<p class="tautan"><a href="https://x.com/StellarDriftOfc">X: @StellarDriftOfc</a> <a href="play/LISENSI.txt" data-t="lisensi">Licenses</a></p>
+	</div>
+</footer>
 
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusText = document.getElementById('status-text'); // disimpan: laporan kemajuan terakhir bisa datang setelah layar muat dihapus
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		if (retryPlain(err)) {
-			return;
-		}
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-					statusText.textContent = current < total ? `Loading ${Math.floor(100 * current / total)}%` : 'Preparing the game...';
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+<dialog id="pigura" aria-label="Picture" data-t-label="pigura">
+	<div class="tampil"></div>
+	<div class="kaki">
+		<button type="button" class="tombol kecil polos" data-geser="-1"><span data-t="sebelum">Previous</span></button>
+		<p></p>
+		<button type="button" class="tombol kecil polos" data-geser="1"><span data-t="sesudah">Next</span></button>
+		<button type="button" class="tombol kecil" data-tutup><span data-t="tutup">Close</span></button>
+	</div>
+</dialog>
+<script src="halaman.js"></script>
+</body>
 </html>
-
