@@ -198,7 +198,7 @@ dialog::backdrop { background: #0a0b1ce6; }
 	.bilah nav { display: none; }
 	.bilah { justify-content: space-between; }
 	.kru { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; }
-	.kru img { height: clamp(230px, 60vw, 420px); }
+	.kru img { height: clamp(180px, 60vw, 420px); }
 	.tiga { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
@@ -245,6 +245,9 @@ dialog::backdrop { background: #0a0b1ce6; }
 }
 html:lang(ja) { line-break: strict; }
 html:lang(ja) body { line-height: 1.75; word-break: auto-phrase; }
+.bilah .tombol, .bahasa button { white-space: nowrap; }
+@media (max-width: 359px) { .bilah { padding-inline: 8px; gap: 6px; } .bahasa button { padding-inline: 7px; } .bilah .tombol { padding-inline: 11px; } }
+html:lang(ja) table { word-break: normal; }  /* frasa utuh membuat tabelnya lebih lebar dari layar HP */
 html:lang(ja) h2 { font-size: clamp(1.7rem, 1rem + 2.9vw, 3.3rem); line-height: 1.22; max-width: 20em; }
 html:lang(ja) .tombol { font-size: 1.15rem; }
 html:lang(ja) .tombol.besar { font-size: 1.45rem; }
