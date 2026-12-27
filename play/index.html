@@ -138,9 +138,9 @@ body {
 		</div>
 
 		<script>
-// Godot menyusun beberapa varian dari tiap shader, dan kebanyakan tidak pernah dipakai menggambar.
-// Browser butuh sekitar 9 detik untuk semuanya, jadi di sini program baru disusun saat perintah gambar pertamanya.
-// Tambahkan ?biasa di akhir alamat untuk mematikan cara ini. Kalau game berhenti karena galat, halaman ini melakukannya sendiri.
+// Jalan pintas di antara Godot dan WebGL. Yang pertama untuk waktu buka: Godot menyusun beberapa varian dari tiap shader, dan kebanyakan
+// tidak pernah dipakai menggambar. Browser butuh sekitar 9 detik untuk semuanya, jadi di sini program baru disusun saat perintah gambar pertamanya.
+// Tambahkan ?biasa di akhir alamat untuk mematikan semuanya. Kalau game berhenti karena galat, halaman ini melakukannya sendiri.
 const lazyShaders = window.WebGL2RenderingContext && !location.search.includes('biasa');
 
 function retryPlain(error) {
@@ -308,13 +308,160 @@ if (lazyShaders) {
 			return gl[name].call(this, program, ...rest);
 		});
 	}
+
+	// Tubuh tokoh dihitung kartu grafis di tiap bingkai, tetapi Godot meminta memorinya sebagai DYNAMIC_DRAW (ditulis prosesor).
+	// Di browser Windows (Direct3D) isinya lalu disalin ke prosesor dan kembali lagi, 5 ms per bingkai di Intel UHD. DYNAMIC_COPY petunjuk yang benar.
+	const ARRAY_BUFFER = 0x8892, DYNAMIC_DRAW = 0x88E8, DYNAMIC_COPY = 0x88EA;
+	wrap('bufferData', function (target, data, usage, ...rest) {
+		const empty = typeof data === 'number';
+		gl.bufferData.call(this, target, data, empty && target === ARRAY_BUFFER && usage === DYNAMIC_DRAW ? DYNAMIC_COPY : usage, ...rest);
+	});
+
+	// Di akhir tiap bingkai Emscripten menanyakan SCISSOR_TEST, dan jawabannya menunggu semua perintah gambar selesai dibaca browser.
+	const SCISSOR_TEST = 0x0C11;
+	let scissor = false;
+	wrap('enable', function (what) {
+		scissor ||= what === SCISSOR_TEST;
+		gl.enable.call(this, what);
+	});
+	wrap('disable', function (what) {
+		scissor &&= what !== SCISSOR_TEST;
+		gl.disable.call(this, what);
+	});
+	// Godot mematikan gambar kedalaman tambahan di kartu HP (Mali, Adreno, PowerVR, Apple) menurut nama kartunya, dan browser menyamarkan nama itu.
+	const RENDERER = 0x1F01, UNMASKED_RENDERER = 0x9246;
+	wrap('getParameter', function (what) {
+		if (what === SCISSOR_TEST) {
+			return scissor;
+		}
+		return (what === RENDERER && this.getExtension('WEBGL_debug_renderer_info') && gl.getParameter.call(this, UNMASKED_RENDERER)) || gl.getParameter.call(this, what);
+	});
+
+	// Emscripten menggambar ke layar cadangan lalu menyalinnya ke kanvas. Godot selalu menyelesaikan satu bingkai sekaligus, jadi bisa langsung ke kanvas.
+	const READ_FRAMEBUFFER = 0x8CA8, DRAW_FRAMEBUFFER = 0x8CA9;
+	let spare = null, source = null;
+	wrap('bindFramebuffer', function (target, buffer) {
+		if (target === READ_FRAMEBUFFER) {
+			source = buffer;
+		} else if (target === DRAW_FRAMEBUFFER && !buffer) {
+			spare ??= source; // hanya penyalin itu yang menunjuk kanvas; bingkai pertama masih memakai cara lama
+		}
+		gl.bindFramebuffer.call(this, target, buffer && buffer === spare && target !== READ_FRAMEBUFFER ? null : buffer);
+	});
+	// Dengan skala 3D di bawah 100%, Godot juga menyalin kedalaman ke layar walau tidak ada yang membacanya. Di Direct3D salinan itu lewat prosesor.
+	const DEPTH_BUFFER_BIT = 0x100;
+	let copied = false;
+	wrap('blitFramebuffer', function (...args) {
+		const [left, top, right, bottom, toLeft, toTop, toRight, toBottom, mask] = args;
+		if (mask === DEPTH_BUFFER_BIT && (right - left !== toRight - toLeft || bottom - top !== toBottom - toTop)) {
+			return;
+		}
+		if (source === spare && spare) {
+			if (copied) {
+				return;
+			}
+			copied = true;
+		}
+		gl.blitFramebuffer.apply(this, args);
+	});
+}
+		</script>
+		<script>
+// Berkas game terlalu besar untuk cache biasa browser, jadi tanpa ini sekitar 57 MB diunduh ulang di tiap kunjungan.
+// Salinannya ditaruh di Cache Storage dan dipakai lagi selama ETag di server masih sama.
+const download = window.fetch;
+window.fetch = async (url, options) => {
+	if (!/\.(pck|wasm)$/.test(url)) {
+		return download(url, options);
+	}
+	let store, kept;
+	try {
+		store = await caches.open('stellar-drift');
+		kept = await store.match(url);
+		if (kept && kept.headers.get('ETag') === (await download(url, { method: 'HEAD', cache: 'no-store' })).headers.get('ETag')) {
+			return kept;
+		}
+	} catch (error) { // Cache Storage tidak tersedia (jendela privat, http biasa), atau internet sedang putus
+		if (kept) {
+			return kept;
+		}
+	}
+	const fresh = await download(url, { ...options, cache: 'no-cache' });
+	if (store && fresh.ok && fresh.headers.get('ETag')) {
+		store.put(url, fresh.clone()).catch(() => {}); // gagal (misalnya penyimpanan penuh): gamenya tetap jalan, hanya diunduh lagi nanti
+	}
+	return fresh;
+};
+
+// Suara tokoh ada di berkas sendiri untuk tiap bahasa, 10 MB (addons/ringan). Bahasa yang dipakai diunduh bersama gamenya, yang lain baru kalau
+// scripts/audio.gd memintanya. Sebelum berkasnya tiba, kalimatnya hanya berupa teks.
+const voices = {};
+let started;
+const running = new Promise((resolve) => {
+	started = resolve;
+});
+const getVoice = (language) => {
+	voices[language] ??= fetch(`suara_${language}.pck`).then(async (answer) => {
+		if (answer.ok) {
+			const pack = await answer.arrayBuffer();
+			await running;
+			engine.copyToFS(`suara_${language}.pck`, pack);
+		}
+	}).catch(() => setTimeout(() => delete voices[language], 5000)); // internet putus: boleh diminta lagi
+};
+let speech;
+try {
+	speech = localStorage.suara; // ditulis scripts/settings.gd
+} catch (error) {} // penyimpanan diblokir
+getVoice(speech ?? new URLSearchParams(location.search).get('lang') ?? 'en');
+
+// Suara yang sudah dibuka Godot (satu lagu 15-30 MB) tidak pernah dibuang di browser. Fungsi pembuangnya ada, tetapi hanya untuk Godot sendiri,
+// jadi diambil saat gamenya dimuat. scripts/audio.gd memanggilnya dengan nomor berkas suara yang tidak dipakai lagi.
+for (const name of ['instantiate', 'instantiateStreaming']) {
+	const open = WebAssembly[name];
+	WebAssembly[name] = open && (async (code, imports) => {
+		const result = await open(code, imports);
+		const drop = Object.values(imports).flatMap(Object.values).find((f) => f?.name === '_godot_audio_sample_unregister_stream');
+		const memory = Object.values(result.instance.exports).find((e) => e instanceof WebAssembly.Memory);
+		if (drop && memory) {
+			window.forgetSound = (id) => { // nomornya harus lewat memori Godot: dipinjam sebentar, lalu dikembalikan
+				const spot = new Uint8Array(memory.buffer, 64, id.length + 1), before = spot.slice();
+				spot.set([...id, '\0'].map((c) => c.charCodeAt()));
+				drop(64);
+				spot.set(before);
+			};
+		}
+		return result;
+	});
 }
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":90425176,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":49833940,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
+
+// Godot menahan setiap tombol, jadi browser tidak pernah menjalankan Ctrl+V dan tempelan pertama selalu kosong.
+// Di sini browser menempel dulu (dengan begitu tidak perlu izin papan klip), lalu tombolnya diteruskan ke Godot.
+let pasteKey = null, pasted = '';
+addEventListener('keydown', (event) => {
+	const paste = event.ctrlKey || event.metaKey ? event.key?.toLowerCase() === 'v' : event.shiftKey && event.key === 'Insert';
+	pasteKey = paste && event.isTrusted && !['INPUT', 'TEXTAREA'].includes(event.target.tagName) ? event : null; // kolom papan ketik HP menempel sendiri
+	if (pasteKey) {
+		event.stopImmediatePropagation();
+	}
+}, true);
+addEventListener('paste', (event) => {
+	const key = pasteKey;
+	if (key) {
+		pasted = event.clipboardData.getData('text');
+		event.preventDefault();
+		setTimeout(() => key.target.dispatchEvent(new KeyboardEvent('keydown', key)));
+	}
+});
+if (navigator.clipboard) {
+	navigator.clipboard.readText = async () => pasted;
+}
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -417,6 +564,7 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			started();
 		}, displayFailureNotice);
 	}
 }());
