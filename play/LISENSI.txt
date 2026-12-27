@@ -1,16 +1,16 @@
-Stellar Drift memakai Godot Engine, font Erica One, Big Shoulders, Bricolage Grotesque, Dela Gothic One, dan Zen Kaku Gothic New, serta suara buatan Piper dan VOICEVOX. Lisensinya, beserta komponen di dalam Godot, ada di bawah ini.
+Stellar Drift memakai Godot Engine, font Erica One, Big Shoulders, Bricolage Grotesque, Dela Gothic One, dan Zen Kaku Gothic New, serta suara buatan Gemini TTS, Piper, dan VOICEVOX. Lisensinya, beserta komponen di dalam Godot, ada di bawah ini.
 
 ==============================================================================
 SUARA TOKOH
 ==============================================================================
 
-Character voices: the Indonesian and English ones are made with Piper (github.com/OHF-Voice/piper1-gpl), the Japanese ones with VOICEVOX (voicevox.hiroshiba.jp), then given a different pitch and tone for each character.
+Character voices: in Indonesian and English, the crew and the Indonesian narrator are made with Gemini TTS by Google; NEXUS, the robots, the technician's shouts and the English narrator are made with Piper (github.com/OHF-Voice/piper1-gpl). The Japanese ones are made with VOICEVOX (voicevox.hiroshiba.jp). They were then edited for each character.
 
-Indonesian: voice id_ID-news_tts-medium, trained on INDspeech_NEWS_TTS by ATR, Japan (github.com/s-sakti/data_indsp_news_tts). The Indonesian voice files are licensed under CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0): not for commercial use.
+Piper, Indonesian: voice id_ID-news_tts-medium, trained on INDspeech_NEWS_TTS by ATR, Japan (github.com/s-sakti/data_indsp_news_tts). These voice files are licensed under CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0): not for commercial use.
 
-English: voice en_GB-vctk-medium, trained on the CSTR VCTK Corpus 0.92 by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh (doi.org/10.7488/ds/2645), licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0).
+Piper, English: voice en_GB-vctk-medium, trained on the CSTR VCTK Corpus 0.92 by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh (doi.org/10.7488/ds/2645), licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0).
 
-Japanese: VOICEVOX Nemo, VOICEVOX:四国めたん, VOICEVOX:中部つるぎ, VOICEVOX 離途.
+VOICEVOX, Japanese: VOICEVOX Nemo, VOICEVOX:四国めたん, VOICEVOX:中部つるぎ, VOICEVOX 離途.
 
 ==============================================================================
 GODOT ENGINE

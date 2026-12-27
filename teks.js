@@ -131,7 +131,7 @@ id: {
 	unduh_kaki: "Browsermu mungkin memperingatkan bahwa berkasnya masih jarang diunduh; pilih Simpan. Menu utamanya memberi tahu kalau ada versi baru. Unduh lagi di sini dan kemajuanmu tetap ada. Unduhan untuk Mac, iPhone, dan Linux belum ada.", unduh_lain: "Di perangkat itu, coba mainkan di browser.",
 	bangun: "Teknisi, bangun!",
 	oleh: "Sebuah game oleh",
-	dibuat: "Dibuat dengan Godot Engine. Suaranya dibuat dengan Piper dan VOICEVOX",
+	dibuat: "Dibuat dengan Godot Engine. Suaranya dibuat dengan Gemini TTS, Piper, dan VOICEVOX",
 	lisensi: "Lisensi",
 	pigura: "Gambar", sebelum: "Sebelumnya", sesudah: "Berikutnya", tutup: "Tutup",
 	klip: "Rekaman permainan versi 1.9.0, dengan suara dan kilatan cahaya."
@@ -246,7 +246,7 @@ ja: {
 	unduh_kaki: "まだダウンロード数の少ないファイルだと警告が出たら、「保存」を選んでください。新しいバージョンが出ると、ゲームのメインメニューでお知らせします。ここからもう一度ダウンロードすれば、進行状況はそのまま残ります。Mac・iPhone・Linux版はまだありません。", unduh_lain: "その場合はブラウザでお試しください。",
 	bangun: "技師、起きろ！",
 	oleh: "制作：",
-	dibuat: "Godot Engineで制作。音声はPiperとVOICEVOXで生成しています",
+	dibuat: "Godot Engineで制作。音声はGemini TTS、Piper、VOICEVOXで生成しています",
 	lisensi: "ライセンス",
 	pigura: "画像", sebelum: "前へ", sesudah: "次へ", tutup: "閉じる",
 	klip: "バージョン1.9.0のゲーム映像。音声と光の点滅があります。"
