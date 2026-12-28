@@ -138,6 +138,14 @@ body {
 		</div>
 
 		<script>
+// Dibuka langsung, misalnya di itch.io: tidak ada halaman depan yang memilihkan bahasa, jadi bahasa browsernya yang dipakai.
+const address = new URL(location);
+if (!address.searchParams.has('lang')) {
+	const wanted = navigator.languages.map((language) => language.slice(0, 2).toLowerCase());
+	address.searchParams.set('lang', wanted.find((language) => ['en', 'id', 'ja'].includes(language)) ?? 'en');
+	history.replaceState(null, '', address);
+}
+
 // Jalan pintas di antara Godot dan WebGL. Yang pertama untuk waktu buka: Godot menyusun beberapa varian dari tiap shader, dan kebanyakan
 // tidak pernah dipakai menggambar. Browser butuh sekitar 9 detik untuk semuanya, jadi di sini program baru disusun saat perintah gambar pertamanya.
 // Tambahkan ?biasa di akhir alamat untuk mematikan semuanya. Kalau game berhenti karena galat, halaman ini melakukannya sendiri.
@@ -437,7 +445,7 @@ for (const name of ['instantiate', 'instantiateStreaming']) {
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":49835368,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":49848260,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
